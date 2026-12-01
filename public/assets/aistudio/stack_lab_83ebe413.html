@@ -1,0 +1,1367 @@
+<!DOCTYPE html>
+<html lang="ko" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>STACK LAB — Stack Your Vibe, Bite Your Own!</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Canvas Confetti -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  <!-- Google Fonts & Pretendard -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              dark: '#120F0D',
+              panel: '#1C1714',
+              card: '#26201C',
+              yellow: '#F59E0B',
+              red: '#EF4444',
+              green: '#10B981',
+              cream: '#FFFBEB'
+            }
+          },
+          fontFamily: {
+            sans: ['Pretendard', 'sans-serif'],
+            display: ['Anton', 'sans-serif'],
+            mono: ['Space Grotesk', 'monospace']
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      background-color: #120F0D;
+      color: #FFFBEB;
+      overflow-x: hidden;
+    }
+
+    /* 은은한 방사형 도트 그리드 배경 */
+    .bg-grid-pattern {
+      background-image: radial-gradient(rgba(245, 158, 11, 0.13) 1px, transparent 1px);
+      background-size: 26px 26px;
+    }
+
+    /* 무한 롤링 마키(Marquee) 배너 */
+    @keyframes marquee {
+      0% { transform: translateX(0%); }
+      100% { transform: translateX(-50%); }
+    }
+    .animate-marquee {
+      display: flex;
+      width: 200%;
+      animation: marquee 22s linear infinite;
+    }
+
+    /* Hero 버거 플로팅 효과 */
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+    }
+    .burger-float {
+      animation: float 4s ease-in-out infinite;
+    }
+
+    /* Hero 버거 3D 분해 뷰(Exploded View) 트랜지션 */
+    .burger-layer {
+      transition: all 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+      position: relative;
+    }
+    .layer-label {
+      opacity: 0;
+      transform: translateX(-8px);
+      transition: all 0.35s ease;
+      pointer-events: none;
+    }
+    .burger-showcase:hover .layer-top-bun,
+    .burger-showcase.exploded .layer-top-bun { transform: translateY(-44px) rotate(-2deg); }
+    .burger-showcase:hover .layer-lettuce,
+    .burger-showcase.exploded .layer-lettuce { transform: translateY(-25px) rotate(2deg); }
+    .burger-showcase:hover .layer-tomato,
+    .burger-showcase.exploded .layer-tomato { transform: translateY(-10px) rotate(-1deg); }
+    .burger-showcase:hover .layer-cheese,
+    .burger-showcase.exploded .layer-cheese { transform: translateY(6px) scale(1.04); }
+    .burger-showcase:hover .layer-patty,
+    .burger-showcase.exploded .layer-patty { transform: translateY(22px) rotate(1deg); }
+    .burger-showcase:hover .layer-bottom-bun,
+    .burger-showcase.exploded .layer-bottom-bun { transform: translateY(40px); }
+    .burger-showcase:hover .layer-label,
+    .burger-showcase.exploded .layer-label {
+      opacity: 1;
+      transform: translateX(0);
+    }
+
+    /* 빌더 재료 중력 낙하 애니메이션 */
+    @keyframes dropBounce {
+      0% { opacity: 0; transform: translateY(-55px) scale(1.08, 0.92); }
+      60% { opacity: 1; transform: translateY(5px) scale(0.97, 1.03); }
+      100% { opacity: 1; transform: translateY(0) scale(1, 1); }
+    }
+    .ingredient-drop {
+      animation: dropBounce 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    /* 턱관절 경고 시 흔들림 효과 */
+    @keyframes shake {
+      0%, 100% { transform: rotate(0deg); }
+      25% { transform: rotate(-1.5deg) translateX(-3px); }
+      75% { transform: rotate(1.5deg) translateX(3px); }
+    }
+    .danger-shake {
+      animation: shake 0.35s ease-in-out infinite;
+    }
+
+    /* 감열지 영수증 지그재그 절취선 */
+    .receipt-zigzag-top {
+      background: linear-gradient(-45deg, #FFFBEB 8px, transparent 0), linear-gradient(45deg, #FFFBEB 8px, transparent 0);
+      background-position: left bottom;
+      background-repeat: repeat-x;
+      background-size: 16px 16px;
+      height: 16px;
+      width: 100%;
+    }
+    .receipt-zigzag-bottom {
+      background: linear-gradient(-135deg, #FFFBEB 8px, transparent 0), linear-gradient(135deg, #FFFBEB 8px, transparent 0);
+      background-position: left top;
+      background-repeat: repeat-x;
+      background-size: 16px 16px;
+      height: 16px;
+      width: 100%;
+    }
+
+    /* 커스텀 스크롤바 */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #120F0D; }
+    ::-webkit-scrollbar-thumb { background: #3A302A; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #F59E0B; }
+  </style>
+</head>
+<body class="font-sans antialiased selection:bg-brand-yellow selection:text-brand-dark">
+
+  <!-- ==========================================
+       1. 고정 상단 글래스모피즘 네비게이션 바 (GNB)
+  =========================================== -->
+  <header class="fixed top-0 left-0 right-0 z-40 backdrop-blur-md bg-brand-dark/85 border-b border-white/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-20 flex items-center justify-between">
+      <!-- 로고 -->
+      <a href="#hero" class="flex items-center gap-3 group">
+        <div class="w-10 h-10 rounded-xl bg-brand-yellow flex items-center justify-center text-brand-dark font-display text-2xl tracking-wider group-hover:rotate-12 transition-transform shadow-md shadow-brand-yellow/20">
+          S
+        </div>
+        <div>
+          <span class="font-display text-2xl tracking-wider text-brand-cream block leading-none">STACK LAB</span>
+          <span class="font-mono text-[10px] text-brand-yellow tracking-widest block">CUSTOM BURGER STUDIO</span>
+        </div>
+      </a>
+
+      <!-- 네비게이션 링크 -->
+      <nav class="hidden lg:flex items-center gap-8 text-sm font-medium text-white/70">
+        <a href="#hero" class="hover:text-brand-yellow transition-colors">브랜드 쇼케이스</a>
+        <a href="#bento-showcase" class="hover:text-brand-yellow transition-colors">벤토 쇼케이스</a>
+        <a href="#builder-workspace" class="text-brand-yellow font-bold flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-brand-yellow animate-ping"></span>
+          3단 커스텀 빌더
+        </a>
+        <a href="#interactive-pricing" class="hover:text-brand-yellow transition-colors">인터랙티브 요금제</a>
+      </nav>
+
+      <!-- 우측 CTA & 장바구니 버튼 -->
+      <div class="flex items-center gap-2.5">
+        <a href="#builder-workspace" class="hidden sm:flex px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-bold transition-all">
+          🍔 조립 스튜디오
+        </a>
+        <button onclick="toggleCartDrawer(true)" class="relative px-4 py-2.5 rounded-xl bg-brand-yellow text-brand-dark font-extrabold text-xs sm:text-sm hover:bg-amber-400 active:scale-95 transition-all flex items-center gap-2 shadow-lg shadow-brand-yellow/20">
+          <span>🛒 장바구니</span>
+          <span id="cartCountBadge" class="font-mono text-xs bg-brand-dark text-brand-yellow px-2 py-0.5 rounded-full">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==========================================
+       2. HERO 섹션 (첫 화면 & 3D 분해 버거 뷰)
+  =========================================== -->
+  <section id="hero" class="relative min-h-screen pt-28 pb-16 flex items-center bg-grid-pattern overflow-hidden">
+    <!-- 배경 글로우 이펙트 -->
+    <div class="absolute top-1/4 right-1/4 w-96 h-96 bg-brand-yellow/15 rounded-full blur-[120px] pointer-events-none"></div>
+    <div class="absolute bottom-1/4 left-1/3 w-80 h-80 bg-brand-red/10 rounded-full blur-[100px] pointer-events-none"></div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 grid lg:grid-cols-12 gap-12 items-center w-full">
+      <!-- 좌측 카피 영역 (7컬럼) -->
+      <div class="lg:col-span-7 space-y-6 text-center lg:text-left">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/5 border border-brand-yellow/30 text-brand-yellow text-xs font-semibold">
+          <span class="w-2 h-2 rounded-full bg-brand-yellow animate-ping"></span>
+          <span>INTERACTIVE CUSTOM BURGER BUILDER</span>
+        </div>
+
+        <h1 class="font-display text-5xl sm:text-7xl xl:text-8xl tracking-tight leading-[0.95] uppercase">
+          STACK YOUR <span class="text-brand-yellow">VIBE,</span><br />
+          BITE YOUR <span class="text-transparent bg-clip-text bg-gradient-to-r from-brand-yellow via-amber-300 to-brand-red">OWN!</span>
+        </h1>
+
+        <p class="text-white/70 text-sm sm:text-lg max-w-xl mx-auto lg:mx-0 leading-relaxed">
+          정해진 메뉴판에 당신의 취향을 맞추지 마세요. 브리오슈 번부터 트리플 앵거스 패티까지,
+          눈앞에서 층층이 쌓이는 그래픽과 실시간 칼로리·단백질 스펙을 확인하며 나만의 수제버거를 설계하는 인터랙티브 버거 연구소입니다.
+        </p>
+
+        <!-- 메인 액션 버튼 -->
+        <div class="pt-2 flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3.5">
+          <a href="#builder-workspace" class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-gradient-to-r from-brand-yellow to-amber-500 text-brand-dark font-extrabold text-base sm:text-lg shadow-xl shadow-brand-yellow/25 hover:scale-[1.02] active:scale-95 transition-all flex items-center justify-center gap-3">
+            <span>지금 나만의 버거 조립하기</span>
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 14l-7 7m0 0l-7-7m7 7V3"/></svg>
+          </a>
+          <button onclick="applyRandomOmakaseAndScroll()" class="w-full sm:w-auto px-7 py-4 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/15 font-semibold text-sm sm:text-base transition-all flex items-center justify-center gap-2">
+            <span>🎲 랜덤 오마카세 조립</span>
+          </button>
+        </div>
+
+        <!-- 핵심 지표 요약 -->
+        <div class="pt-6 grid grid-cols-3 gap-4 max-w-lg mx-auto lg:mx-0 border-t border-white/10">
+          <div>
+            <div class="font-mono text-2xl sm:text-3xl font-bold text-brand-yellow">14,200+</div>
+            <div class="text-xs text-white/50 mt-0.5">가능한 레시피 조합</div>
+          </div>
+          <div>
+            <div class="font-mono text-2xl sm:text-3xl font-bold text-brand-green">100%</div>
+            <div class="text-xs text-white/50 mt-0.5">실시간 영양성분 계산</div>
+          </div>
+          <div>
+            <div class="font-mono text-2xl sm:text-3xl font-bold text-brand-red">20% OFF</div>
+            <div class="text-xs text-white/50 mt-0.5">학생 쿠폰: APLUS2026</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 우측 인터랙티브 3D 분해 버거 쇼케이스 (5컬럼) -->
+      <div class="lg:col-span-5 flex flex-col items-center">
+        <div id="burgerShowcase" class="burger-showcase burger-float relative w-full max-w-md py-16 px-6 sm:px-8 rounded-3xl bg-gradient-to-b from-white/[0.07] to-transparent border border-white/10 flex flex-col items-center cursor-pointer select-none" onclick="toggleExplode()">
+          <div class="absolute top-4 left-4 right-4 flex justify-between items-center text-[11px] font-mono text-white/50">
+            <span>MODEL: SL-01 MONSTER</span>
+            <span class="text-brand-yellow animate-pulse">● HOVER OR CLICK TO EXPLODE</span>
+          </div>
+
+          <!-- 1층: 브리오슈 윗번 -->
+          <div class="burger-layer layer-top-bun w-56 sm:w-60 h-20 bg-gradient-to-b from-amber-400 to-amber-600 rounded-t-[100px] rounded-b-xl shadow-lg border-b-4 border-amber-700 flex items-center justify-center relative z-50">
+            <div class="flex gap-4 -mt-4">
+              <span class="w-2.5 h-1 bg-amber-100 rounded-full rotate-12"></span>
+              <span class="w-2.5 h-1 bg-amber-100 rounded-full -rotate-6"></span>
+              <span class="w-2.5 h-1 bg-amber-100 rounded-full rotate-45"></span>
+              <span class="w-2.5 h-1 bg-amber-100 rounded-full -rotate-12"></span>
+            </div>
+            <span class="layer-label absolute right-2 sm:-right-24 bg-brand-panel/95 border border-brand-yellow/50 text-[10px] sm:text-[11px] font-mono px-2.5 py-1 rounded-lg text-brand-yellow whitespace-nowrap shadow-lg">
+              브리오슈 번 (220kcal)
+            </span>
+          </div>
+
+          <!-- 2층: 프릴 양상추 -->
+          <div class="burger-layer layer-lettuce w-60 sm:w-64 h-6 -mt-1 bg-gradient-to-r from-emerald-500 via-green-400 to-emerald-500 rounded-full shadow-md z-40 flex items-center">
+            <span class="layer-label absolute left-2 sm:-left-24 bg-brand-panel/95 border border-brand-green/50 text-[10px] sm:text-[11px] font-mono px-2.5 py-1 rounded-lg text-brand-green whitespace-nowrap shadow-lg">
+              프릴 양상추 (+15kcal)
+            </span>
+          </div>
+
+          <!-- 3층: 토마토 & 스모크 베이컨 -->
+          <div class="burger-layer layer-tomato w-52 sm:w-56 h-5 -mt-1 bg-gradient-to-r from-red-600 via-red-500 to-red-600 rounded-xl shadow-md border-b-2 border-red-800 z-30 flex items-center">
+            <span class="layer-label absolute right-2 sm:-right-24 bg-brand-panel/95 border border-brand-red/50 text-[10px] sm:text-[11px] font-mono px-2.5 py-1 rounded-lg text-brand-red whitespace-nowrap shadow-lg">
+              스모크 베이컨 & 토마토
+            </span>
+          </div>
+
+          <!-- 4층: 멜팅 체다 치즈 -->
+          <div class="burger-layer layer-cheese w-56 sm:w-60 h-3.5 -mt-0.5 bg-amber-300 rounded-md shadow z-20 flex items-center">
+            <div class="w-6 h-6 bg-amber-300 rotate-45 ml-10 mt-2 rounded-sm"></div>
+            <div class="w-5 h-5 bg-amber-300 rotate-45 ml-24 mt-1 rounded-sm"></div>
+            <span class="layer-label absolute left-2 sm:-left-24 bg-brand-panel/95 border border-amber-300/50 text-[10px] sm:text-[11px] font-mono px-2.5 py-1 rounded-lg text-amber-300 whitespace-nowrap shadow-lg">
+              멜팅 체다 (+6g 단백질)
+            </span>
+          </div>
+
+          <!-- 5층: 앵거스 비프 패티 -->
+          <div class="burger-layer layer-patty w-60 sm:w-64 h-12 -mt-1 bg-gradient-to-b from-amber-900 to-stone-900 rounded-2xl shadow-xl border-b-4 border-black flex items-center justify-around px-8 z-10">
+            <span class="w-1.5 h-6 bg-black/40 rounded-full rotate-12"></span>
+            <span class="w-1.5 h-6 bg-black/40 rounded-full rotate-12"></span>
+            <span class="w-1.5 h-6 bg-black/40 rounded-full rotate-12"></span>
+            <span class="w-1.5 h-6 bg-black/40 rounded-full rotate-12"></span>
+            <span class="layer-label absolute right-2 sm:-right-28 bg-brand-panel/95 border border-white/30 text-[10px] sm:text-[11px] font-mono px-2.5 py-1 rounded-lg text-white whitespace-nowrap shadow-lg">
+              앵거스 비프 패티 (+22g PRO)
+            </span>
+          </div>
+
+          <!-- 6층: 아랫번 -->
+          <div class="burger-layer layer-bottom-bun w-56 sm:w-60 h-11 -mt-1 bg-gradient-to-b from-amber-500 to-amber-700 rounded-b-3xl rounded-t-lg shadow-2xl z-0"></div>
+
+          <!-- 하단 요약 바 -->
+          <div class="mt-12 w-full pt-4 border-t border-white/10 flex items-center justify-between text-xs font-mono">
+            <span class="text-white/60">SAMPLE SPEC:</span>
+            <div class="flex gap-3">
+              <span class="text-brand-yellow font-bold">785 kcal</span>
+              <span class="text-brand-green font-bold">42g PRO</span>
+              <span class="text-white font-bold">₩9,800</span>
+            </div>
+          </div>
+        </div>
+        <button onclick="toggleExplode()" class="mt-3 text-xs font-mono text-white/50 hover:text-brand-yellow underline underline-offset-4">
+          [클릭하여 3D 레이어 분해/결합 토글]
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==========================================
+       3. 무한 롤링 마키(Marquee) 띠 배너
+  =========================================== -->
+  <div class="bg-brand-yellow text-brand-dark py-3 border-y-2 border-brand-dark overflow-hidden select-none">
+    <div class="animate-marquee font-display text-lg sm:text-xl tracking-wider uppercase flex items-center">
+      <div class="flex items-center justify-around w-1/2">
+        <span>🍔 BUILD YOUR OWN BURGER</span>
+        <span>⚡ BENTO UI ARCHITECTURE</span>
+        <span>🔥 100% ANGUS BEEF PATTY</span>
+        <span>🧀 COUPON CODE: APLUS2026</span>
+        <span>🧾 INSTANT RECEIPT TICKET</span>
+      </div>
+      <div class="flex items-center justify-around w-1/2">
+        <span>🍔 BUILD YOUR OWN BURGER</span>
+        <span>⚡ BENTO UI ARCHITECTURE</span>
+        <span>🔥 100% ANGUS BEEF PATTY</span>
+        <span>🧀 COUPON CODE: APLUS2026</span>
+        <span>🧾 INSTANT RECEIPT TICKET</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================
+       4. 벤토 그리드 쇼케이스 (Bento Grid Feature Section)
+  =========================================== -->
+  <section id="bento-showcase" class="py-20 max-w-7xl mx-auto px-4 sm:px-6">
+    <div class="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-4">
+      <div>
+        <span class="font-mono text-xs text-brand-yellow tracking-widest uppercase">BENTO GRID ARCHITECTURE</span>
+        <h2 class="font-display text-4xl sm:text-5xl mt-1 tracking-wide">왜 ‘스택 랩’에서 조립해야 할까요?</h2>
+      </div>
+      <p class="text-white/60 text-sm max-w-md">
+        단순한 주문을 넘어 영양학적 설계와 게이미피케이션을 결합한 스택 랩만의 5가지 인터랙티브 스튜디오 기능을 경험해 보세요.
+      </p>
+    </div>
+
+    <!-- 12컬럼 비대칭 벤토 그리드 -->
+    <div class="grid grid-cols-1 md:grid-cols-12 gap-6">
+      
+      <!-- 벤토 카드 1: 0.1초 실시간 영양 트래커 (7컬럼) -->
+      <div class="md:col-span-7 rounded-3xl bg-gradient-to-br from-brand-panel to-brand-card border border-white/10 p-7 sm:p-8 flex flex-col justify-between relative overflow-hidden hover:border-brand-yellow/50 transition-all">
+        <div class="space-y-3 max-w-lg z-10">
+          <span class="px-3 py-1 rounded-full bg-brand-green/15 text-brand-green font-mono text-xs font-bold">MACRO TRACKING ENGINE</span>
+          <h3 class="text-2xl sm:text-3xl font-extrabold">0.1초 실시간 칼로리 & 단백질 트래커</h3>
+          <p class="text-white/60 text-sm leading-relaxed">
+            벌크업 중인 헬스인도, 식단 관리 중인 대학생도 걱정 마세요. 재료를 올리는 즉시 총 열량(kcal), 순수 단백질(g), 버거 높이(cm)가 실시간 게이지로 시뮬레이션됩니다.
+          </p>
+        </div>
+
+        <div class="mt-8 bg-brand-dark/90 border border-white/10 rounded-2xl p-4 grid grid-cols-3 gap-4 z-10">
+          <div>
+            <span class="text-[11px] text-white/50 font-mono">CALORIES</span>
+            <div class="font-mono text-base sm:text-lg font-bold text-brand-yellow mt-0.5">840 kcal</div>
+            <div class="w-full h-1.5 bg-white/10 rounded-full mt-1.5 overflow-hidden">
+              <div class="w-2/3 h-full bg-brand-yellow"></div>
+            </div>
+          </div>
+          <div>
+            <span class="text-[11px] text-white/50 font-mono">PROTEIN</span>
+            <div class="font-mono text-base sm:text-lg font-bold text-brand-green mt-0.5">58g PRO</div>
+            <div class="w-full h-1.5 bg-white/10 rounded-full mt-1.5 overflow-hidden">
+              <div class="w-4/5 h-full bg-brand-green"></div>
+            </div>
+          </div>
+          <div>
+            <span class="text-[11px] text-white/50 font-mono">STACK HEIGHT</span>
+            <div class="font-mono text-base sm:text-lg font-bold text-sky-400 mt-0.5">11.4 cm</div>
+            <div class="w-full h-1.5 bg-white/10 rounded-full mt-1.5 overflow-hidden">
+              <div class="w-3/5 h-full bg-sky-400"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 벤토 카드 2: 원클릭 사장님 추천 프리셋 3선 (5컬럼) -->
+      <div class="md:col-span-5 rounded-3xl bg-brand-panel border border-white/10 p-7 sm:p-8 flex flex-col justify-between hover:border-brand-yellow/50 transition-all">
+        <div>
+          <span class="px-3 py-1 rounded-full bg-brand-yellow/15 text-brand-yellow font-mono text-xs font-bold">1-CLICK PRESETS</span>
+          <h3 class="text-2xl font-extrabold mt-3">사장님 추천 프리셋 3선</h3>
+          <p class="text-white/60 text-xs sm:text-sm mt-1.5">
+            클릭 한 번이면 아래 빌더 스테이지에 베스트 조합이 즉시 세팅됩니다.
+          </p>
+        </div>
+
+        <div class="space-y-2.5 mt-5">
+          <button onclick="loadPreset('classic')" class="w-full p-3.5 rounded-2xl bg-brand-dark hover:bg-brand-yellow hover:text-brand-dark border border-white/10 flex items-center justify-between transition-all text-left">
+            <div>
+              <div class="font-bold text-sm">🧀 클래식 아메리칸 더블치즈</div>
+              <div class="text-[11px] opacity-60 font-mono">1,095 kcal · 66g PRO · 브리오슈 번</div>
+            </div>
+            <span class="font-mono text-xs font-extrabold whitespace-nowrap ml-2">₩14,200 →</span>
+          </button>
+
+          <button onclick="loadPreset('protein')" class="w-full p-3.5 rounded-2xl bg-brand-dark hover:bg-brand-green hover:text-brand-dark border border-white/10 flex items-center justify-between transition-all text-left">
+            <div>
+              <div class="font-bold text-sm">💪 헬스장 관장님 프로틴 몬스터</div>
+              <div class="text-[11px] opacity-60 font-mono">1,320 kcal · 88g PRO · 오징어먹물 번</div>
+            </div>
+            <span class="font-mono text-xs font-extrabold whitespace-nowrap ml-2">₩16,300 →</span>
+          </button>
+
+          <button onclick="loadPreset('spicy')" class="w-full p-3.5 rounded-2xl bg-brand-dark hover:bg-brand-red hover:text-white border border-white/10 flex items-center justify-between transition-all text-left">
+            <div>
+              <div class="font-bold text-sm">🔥 시험기간 스트레스 폭격기</div>
+              <div class="text-[11px] opacity-60 font-mono">935 kcal · 41g PRO · 통새우+치킨</div>
+            </div>
+            <span class="font-mono text-xs font-extrabold whitespace-nowrap ml-2">₩11,700 →</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 벤토 카드 3: 15cm 한계 돌파 감지 센서 (4컬럼) -->
+      <div class="md:col-span-4 rounded-3xl bg-brand-panel border border-brand-red/30 p-7 flex flex-col justify-between hover:border-brand-red transition-all">
+        <div>
+          <span class="px-3 py-1 rounded-full bg-brand-red/15 text-brand-red font-mono text-xs font-bold">EASTER EGG SENSOR</span>
+          <h3 class="text-xl font-extrabold mt-3">15cm 한계 돌파 감지 센서</h3>
+          <p class="text-white/60 text-sm mt-2 leading-relaxed">
+            버거 높이가 15cm를 넘거나 열량이 1,300kcal를 초과하면 화면이 흔들리며 ‘턱관절 주의보’ 배지가 발령됩니다.
+          </p>
+        </div>
+        <div class="mt-6 px-4 py-3 rounded-2xl bg-brand-red/15 border border-brand-red/40 text-brand-red text-xs font-bold flex items-center justify-between">
+          <span>⚠️ 턱관절 한계선: 15.0cm</span>
+          <span class="font-mono">ACTIVE</span>
+        </div>
+      </div>
+
+      <!-- 벤토 카드 4: Web Audio 사운드 & 물리 엔진 (4컬럼) -->
+      <div class="md:col-span-4 rounded-3xl bg-brand-panel border border-white/10 p-7 flex flex-col justify-between hover:border-brand-yellow/50 transition-all">
+        <div>
+          <span class="px-3 py-1 rounded-full bg-purple-500/20 text-purple-300 font-mono text-xs font-bold">WEB AUDIO & PHYSICS</span>
+          <h3 class="text-xl font-extrabold mt-3">중력 낙하 모션 & 신디사이저</h3>
+          <p class="text-white/60 text-sm mt-2 leading-relaxed">
+            외부 오디오 파일 없이 순수 Web Audio API 주파수 합성으로 재료를 쌓을 때마다 경쾌한 타격음과 탄성 모션을 제공합니다.
+          </p>
+        </div>
+        <button onclick="playSound('pop')" class="mt-6 w-full py-2.5 rounded-xl bg-white/5 hover:bg-brand-yellow hover:text-brand-dark border border-white/10 text-xs font-mono font-bold text-brand-yellow transition-colors">
+          🔊 타격음 사운드 테스트 (CLICK!)
+        </button>
+      </div>
+
+      <!-- 벤토 카드 5: 아날로그 감열지 영수증 & 작명소 (4컬럼) -->
+      <div class="md:col-span-4 rounded-3xl bg-brand-panel border border-white/10 p-7 flex flex-col justify-between hover:border-brand-green/50 transition-all">
+        <div>
+          <span class="px-3 py-1 rounded-full bg-brand-green/15 text-brand-green font-mono text-xs font-bold">THERMAL RECEIPT</span>
+          <h3 class="text-xl font-extrabold mt-3">감열지 영수증 & 버거 작명소</h3>
+          <p class="text-white/60 text-sm mt-2 leading-relaxed">
+            내가 지은 버거 이름과 층별 재료, 바코드가 찍힌 아날로그 감열지 영수증을 폭죽 효과와 함께 즉시 발급합니다.
+          </p>
+        </div>
+        <div class="mt-6 font-mono text-xs text-white/60 bg-brand-dark p-3 rounded-xl border border-white/5 flex justify-between">
+          <span>COUPON CODE:</span>
+          <span class="text-brand-yellow font-bold">APLUS2026</span>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ==========================================
+       5. 메인 3단 커스텀 버거 빌더 워크스페이스
+  =========================================== -->
+  <section id="builder-workspace" class="py-16 bg-brand-panel/40 border-y border-white/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6">
+      <!-- 빌더 상단 헤더 -->
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-8 border-b border-white/10">
+        <div>
+          <span class="font-mono text-xs text-brand-yellow tracking-widest uppercase">LIVE STUDIO WORKSPACE</span>
+          <h2 class="font-display text-3xl sm:text-4xl tracking-wide mt-1">3단 인터랙티브 수제버거 빌더</h2>
+        </div>
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button onclick="applyRandomOmakase()" class="px-4 py-2.5 rounded-xl bg-purple-600/20 border border-purple-400/40 text-purple-300 hover:bg-purple-600 hover:text-white text-xs font-bold transition-all flex items-center gap-1.5">
+            <span>🎲 랜덤 오마카세 조합</span>
+          </button>
+          <button onclick="resetBurger()" class="px-4 py-2.5 rounded-xl bg-white/5 border border-white/10 hover:bg-white/10 text-white/70 text-xs font-bold transition-all">
+            🔄 기본 상태로 초기화
+          </button>
+        </div>
+      </div>
+
+      <!-- 3단 대시보드 그리드 (좌 4 : 중 4 : 우 4) -->
+      <div class="grid lg:grid-cols-12 gap-8 mt-8 items-start">
+
+        <!-- [좌측 패널: 재료 선택 덱 (4컬럼)] -->
+        <div class="lg:col-span-4 bg-brand-panel border border-white/10 rounded-3xl p-5 sm:p-6 space-y-5">
+          <div class="flex items-center justify-between">
+            <h3 class="font-bold text-lg">🥩 STEP 1. 재료 선택</h3>
+            <span class="font-mono text-xs text-white/40">클릭하여 추가/제거</span>
+          </div>
+
+          <!-- 5개 카테고리 탭 -->
+          <div id="categoryTabs" class="grid grid-cols-5 gap-1.5 bg-brand-dark p-1.5 rounded-2xl border border-white/5 text-xs font-bold">
+            <button onclick="switchCategory('bun')" data-cat="bun" class="cat-tab py-2 rounded-xl bg-brand-yellow text-brand-dark transition-all">번(빵)</button>
+            <button onclick="switchCategory('patty')" data-cat="patty" class="cat-tab py-2 rounded-xl text-white/60 hover:text-white transition-all">패티</button>
+            <button onclick="switchCategory('cheese')" data-cat="cheese" class="cat-tab py-2 rounded-xl text-white/60 hover:text-white transition-all">치즈</button>
+            <button onclick="switchCategory('topping')" data-cat="topping" class="cat-tab py-2 rounded-xl text-white/60 hover:text-white transition-all">토핑</button>
+            <button onclick="switchCategory('sauce')" data-cat="sauce" class="cat-tab py-2 rounded-xl text-white/60 hover:text-white transition-all">소스</button>
+          </div>
+
+          <!-- 재료 카드 리스트 -->
+          <div id="ingredientList" class="space-y-2.5 max-h-[440px] overflow-y-auto pr-1"></div>
+        </div>
+
+        <!-- [중앙 스테이지: 실시간 버거 시각화 무대 (4컬럼)] -->
+        <div class="lg:col-span-4 bg-brand-panel border border-white/10 rounded-3xl p-5 sm:p-6 flex flex-col justify-between min-h-[580px] relative overflow-hidden">
+          <div class="flex items-center justify-between text-xs font-mono text-white/50 border-b border-white/10 pb-3">
+            <span id="currentBunLabel">BUN: 브리오슈 번</span>
+            <span id="layerCountBadge" class="text-brand-yellow font-bold">총 8개 층</span>
+          </div>
+
+          <!-- 이스터에그 경고 배지 영역 -->
+          <div id="warningAlerts" class="space-y-2 my-3"></div>
+
+          <!-- 실시간 버거 그래픽 스택 영역 -->
+          <div class="flex-1 flex flex-col items-center justify-center py-6 select-none">
+            <div id="burgerStage" class="w-full flex flex-col items-center justify-end min-h-[290px] transition-transform"></div>
+            <p class="text-[11px] text-white/40 font-mono mt-4 text-center">
+              💡 쌓인 재료 층을 직접 클릭하면 해당 층이 즉시 제거됩니다.
+            </p>
+          </div>
+
+          <!-- 나만의 버거 작명 입력창 -->
+          <div class="pt-4 border-t border-white/10">
+            <label for="customBurgerName" class="block text-xs font-mono text-brand-yellow mb-1.5">CUSTOM BURGER NAME (나만의 버거 작명)</label>
+            <input id="customBurgerName" type="text" placeholder="예: 시험기간 밤샘 수혈용 몬스터 버거" maxlength="24"
+              class="w-full px-4 py-3 rounded-xl bg-brand-dark border border-white/15 text-sm text-brand-cream placeholder:text-white/30 focus:outline-none focus:border-brand-yellow transition-colors" />
+          </div>
+        </div>
+
+        <!-- [우측 패널: 실시간 영양 성분 & 주문 컨트롤 (4컬럼)] -->
+        <div class="lg:col-span-4 bg-brand-panel border border-white/10 rounded-3xl p-5 sm:p-6 space-y-6">
+          <div class="flex items-center justify-between border-b border-white/10 pb-4">
+            <div>
+              <span class="font-mono text-[11px] text-white/40 block">REAL-TIME NUTRITION</span>
+              <h3 class="font-bold text-lg">📊 영양 & 스펙 리포트</h3>
+            </div>
+            <div class="text-right">
+              <span class="text-xs text-white/50 block">예상 조립가</span>
+              <span id="totalPriceDisplay" class="font-mono text-2xl font-extrabold text-brand-yellow">₩0</span>
+            </div>
+          </div>
+
+          <!-- 3대 영양/높이 프로그레스 바 -->
+          <div class="space-y-4">
+            <div>
+              <div class="flex justify-between text-xs font-mono mb-1">
+                <span class="text-white/70">🔥 총 열량 (Calories)</span>
+                <span id="kcalValue" class="font-bold text-brand-yellow">0 kcal / 2,000 kcal</span>
+              </div>
+              <div class="w-full h-2.5 bg-brand-dark rounded-full overflow-hidden">
+                <div id="kcalBar" class="h-full bg-gradient-to-r from-brand-yellow to-brand-red transition-all duration-300" style="width: 20%"></div>
+              </div>
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs font-mono mb-1">
+                <span class="text-white/70">💪 단백질 (Protein)</span>
+                <span id="proteinValue" class="font-bold text-brand-green">0 g / 100 g</span>
+              </div>
+              <div class="w-full h-2.5 bg-brand-dark rounded-full overflow-hidden">
+                <div id="proteinBar" class="h-full bg-brand-green transition-all duration-300" style="width: 20%"></div>
+              </div>
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs font-mono mb-1">
+                <span class="text-white/70">📏 버거 높이 (Height)</span>
+                <span id="heightValue" class="font-bold text-sky-400">0.0 cm (한계: 15cm)</span>
+              </div>
+              <div class="w-full h-2.5 bg-brand-dark rounded-full overflow-hidden">
+                <div id="heightBar" class="h-full bg-sky-400 transition-all duration-300" style="width: 20%"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 선택된 재료 요약 태그 리스트 -->
+          <div class="bg-brand-dark rounded-2xl p-4 border border-white/5">
+            <div class="flex justify-between items-center mb-2">
+              <span class="text-xs font-mono text-white/50">STACKED LAYERS SUMMARY</span>
+              <span class="text-[11px] text-white/40">클릭 시 삭제</span>
+            </div>
+            <div id="stackedTagList" class="flex flex-wrap gap-1.5 max-h-28 overflow-y-auto"></div>
+          </div>
+
+          <!-- 주문 액션 버튼 -->
+          <div class="space-y-3 pt-2">
+            <button onclick="addCurrentBurgerToCart()" class="w-full py-4 rounded-2xl bg-brand-yellow text-brand-dark font-extrabold text-base hover:bg-amber-400 active:scale-95 transition-all shadow-lg shadow-brand-yellow/20 flex items-center justify-center gap-2">
+              <span>🛒 이 레시피로 장바구니 담기</span>
+            </button>
+            <button onclick="quickOrderCurrentBurger()" class="w-full py-3.5 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 text-brand-cream font-bold text-sm transition-all flex items-center justify-center gap-2">
+              <span>🧾 바로 감열지 영수증 발급하기</span>
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ==========================================
+       6. 인터랙티브 요금제 (Set Meal & Campus Pass)
+  =========================================== -->
+  <section id="interactive-pricing" class="py-24 max-w-7xl mx-auto px-4 sm:px-6">
+    <div class="text-center max-w-2xl mx-auto mb-12">
+      <span class="font-mono text-xs text-brand-yellow tracking-widest uppercase">INTERACTIVE PRICING & COMBO PASS</span>
+      <h2 class="font-display text-4xl sm:text-5xl mt-2 tracking-wide">사이드 세트 업그레이드 & 캠퍼스 정기패스</h2>
+      <p class="text-white/60 text-sm mt-3">
+        조립한 버거와 함께 즐길 세트 구성을 고르거나, 학기 중 점심 걱정을 덜어주는 월간 구독 패스로 20% 할인을 받아보세요.
+      </p>
+
+      <!-- 인터랙티브 요금 모드 토글 스위치 -->
+      <div class="mt-8 inline-flex items-center p-1.5 rounded-2xl bg-brand-panel border border-white/10">
+        <button id="btnBillingSingle" onclick="switchBillingMode('single')" class="px-5 py-2.5 rounded-xl bg-brand-yellow text-brand-dark text-xs font-extrabold transition-all">
+          🍟 1회 세트 업그레이드
+        </button>
+        <button id="btnBillingSub" onclick="switchBillingMode('sub')" class="px-5 py-2.5 rounded-xl text-white/60 hover:text-white text-xs font-extrabold transition-all flex items-center gap-1.5">
+          <span>🎓 월간 캠퍼스 패스</span>
+          <span class="px-2 py-0.5 rounded-full bg-brand-green/20 text-brand-green font-mono text-[10px]">SAVE 20%</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 요금제 카드 렌더링 컨테이너 -->
+    <div id="pricingCardsContainer" class="grid md:grid-cols-3 gap-8"></div>
+  </section>
+
+  <!-- ==========================================
+       7. 우측 슬라이드 장바구니 서랍 (Off-canvas Cart Drawer)
+  =========================================== -->
+  <div id="cartDrawerBackdrop" onclick="toggleCartDrawer(false)" class="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm hidden"></div>
+  <aside id="cartDrawer" class="fixed top-0 right-0 bottom-0 z-50 w-full max-w-md bg-brand-panel border-l border-white/10 translate-x-full transition-transform duration-300 flex flex-col justify-between p-6">
+    <div class="flex items-center justify-between pb-4 border-b border-white/10">
+      <div class="flex items-center gap-2">
+        <span class="text-2xl">🛒</span>
+        <h3 class="font-display text-2xl tracking-wide">MY CUSTOM CART</h3>
+      </div>
+      <button onclick="toggleCartDrawer(false)" class="w-9 h-9 rounded-xl bg-white/5 hover:bg-white/10 flex items-center justify-center text-white/70">✕</button>
+    </div>
+
+    <!-- 장바구니 리스트 -->
+    <div id="cartItemsContainer" class="flex-1 overflow-y-auto py-4 space-y-3"></div>
+
+    <!-- 쿠폰 & 총액 계산 -->
+    <div class="pt-4 border-t border-white/10 space-y-4">
+      <div>
+        <div class="flex justify-between text-xs mb-1.5">
+          <span class="text-white/60">할인 쿠폰 코드 입력</span>
+          <span class="font-mono text-brand-yellow">코드: APLUS2026 (20% 할인)</span>
+        </div>
+        <div class="flex gap-2">
+          <input id="couponInput" type="text" placeholder="APLUS2026 또는 STUDENT20"
+            class="flex-1 px-3.5 py-2.5 rounded-xl bg-brand-dark border border-white/15 text-xs uppercase font-mono focus:outline-none focus:border-brand-yellow" />
+          <button onclick="applyCoupon()" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-brand-yellow hover:text-brand-dark text-xs font-bold transition-colors">
+            적용
+          </button>
+        </div>
+        <p id="couponFeedback" class="text-[11px] font-mono mt-1 hidden"></p>
+      </div>
+
+      <div class="bg-brand-dark rounded-2xl p-4 space-y-1.5 text-xs font-mono">
+        <div class="flex justify-between text-white/60">
+          <span>상품 합계</span>
+          <span id="cartSubtotal">₩0</span>
+        </div>
+        <div class="flex justify-between text-brand-green">
+          <span>학생 프로모션 할인 (20%)</span>
+          <span id="cartDiscount">-₩0</span>
+        </div>
+        <div class="flex justify-between text-base font-bold text-brand-yellow pt-2 border-t border-white/10">
+          <span>최종 결제 예정 금액</span>
+          <span id="cartFinalTotal">₩0</span>
+        </div>
+      </div>
+
+      <button onclick="checkoutCart()" class="w-full py-4 rounded-2xl bg-gradient-to-r from-brand-yellow to-amber-500 text-brand-dark font-extrabold text-base hover:scale-[1.01] active:scale-95 transition-all shadow-lg shadow-brand-yellow/20">
+        🧾 주문 확정 및 감열지 영수증 출력
+      </button>
+    </div>
+  </aside>
+
+  <!-- ==========================================
+       8. 감열지 영수증 모달 (Thermal Receipt Modal)
+  =========================================== -->
+  <div id="receiptModal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-md hidden items-center justify-center p-4 overflow-y-auto">
+    <div class="w-full max-w-sm my-8">
+      <div class="receipt-zigzag-top"></div>
+      <div class="bg-brand-cream text-stone-900 px-6 py-6 font-mono text-xs space-y-4 shadow-2xl">
+        <div class="text-center border-b-2 border-dashed border-stone-400 pb-4">
+          <h3 class="font-display text-3xl tracking-wider text-stone-900">STACK LAB</h3>
+          <p class="text-[11px] text-stone-600">CUSTOM BURGER STUDIO — CAMPUS</p>
+          <p id="receiptMeta" class="text-[10px] text-stone-500 mt-1">ORDER #SL-2026</p>
+        </div>
+
+        <div id="receiptBody" class="space-y-3 border-b-2 border-dashed border-stone-400 pb-4 max-h-60 overflow-y-auto"></div>
+        <div id="receiptNutrition" class="bg-stone-200/80 p-3 rounded-lg text-[11px] space-y-1"></div>
+        <div id="receiptTotals" class="space-y-1 text-xs border-b-2 border-dashed border-stone-400 pb-4"></div>
+
+        <!-- CSS 바코드 -->
+        <div class="text-center pt-2 space-y-2">
+          <div class="h-10 w-full flex items-center justify-center gap-[2px] overflow-hidden px-4">
+            <span class="w-1 h-full bg-stone-900"></span><span class="w-0.5 h-full bg-stone-900"></span><span class="w-2 h-full bg-stone-900"></span><span class="w-0.5 h-full bg-stone-900"></span><span class="w-1.5 h-full bg-stone-900"></span><span class="w-0.5 h-full bg-stone-900"></span><span class="w-2 h-full bg-stone-900"></span><span class="w-1 h-full bg-stone-900"></span><span class="w-0.5 h-full bg-stone-900"></span><span class="w-1.5 h-full bg-stone-900"></span><span class="w-2 h-full bg-stone-900"></span><span class="w-0.5 h-full bg-stone-900"></span><span class="w-1 h-full bg-stone-900"></span><span class="w-1.5 h-full bg-stone-900"></span><span class="w-0.5 h-full bg-stone-900"></span><span class="w-2 h-full bg-stone-900"></span>
+          </div>
+          <p class="text-[10px] tracking-widest text-stone-500">* THANK YOU FOR STACKING WITH US! *</p>
+        </div>
+
+        <button onclick="closeReceiptModal()" class="w-full mt-4 py-3 rounded-xl bg-stone-900 text-brand-cream font-sans font-bold text-xs hover:bg-stone-800 transition-colors">
+          영수증 닫기 (새 버거 만들기)
+        </button>
+      </div>
+      <div class="receipt-zigzag-bottom"></div>
+    </div>
+  </div>
+
+  <!-- 토스트 알림 -->
+  <div id="toast" class="fixed bottom-6 right-6 z-50 px-5 py-3.5 rounded-2xl bg-brand-yellow text-brand-dark font-extrabold text-xs shadow-2xl translate-y-24 opacity-0 transition-all duration-300 pointer-events-none">
+    장바구니에 담겼습니다!
+  </div>
+
+  <footer class="py-10 border-t border-white/10 text-center text-xs text-white/40 font-mono">
+    <p>STACK LAB — INTERACTIVE WEB DESIGN PROJECT © 2026. ALL RIGHTS RESERVED.</p>
+  </footer>
+
+  <!-- ==========================================
+       9. JAVASCRIPT 통합 애플리케이션 로직
+  =========================================== -->
+  <script>
+    // 1) Web Audio API 사운드 합성기
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    let audioCtx = null;
+
+    function playSound(type) {
+      try {
+        if (!audioCtx) audioCtx = new AudioCtx();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        const now = audioCtx.currentTime;
+        if (type === 'pop') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(340, now);
+          osc.frequency.exponentialRampToValueAtTime(640, now + 0.08);
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.09);
+          osc.start(now);
+          osc.stop(now + 0.09);
+        } else if (type === 'remove') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(380, now);
+          osc.frequency.exponentialRampToValueAtTime(170, now + 0.08);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.09);
+          osc.start(now);
+          osc.stop(now + 0.09);
+        } else if (type === 'cash') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(880, now);
+          osc.frequency.setValueAtTime(1318.5, now + 0.08);
+          gain.gain.setValueAtTime(0.16, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.26);
+          osc.start(now);
+          osc.stop(now + 0.26);
+        }
+      } catch (e) {}
+    }
+
+    // 2) 재료 데이터베이스
+    const INGREDIENTS_DB = {
+      bun: [
+        { id: 'bun_brioche', name: '브리오슈 번', category: 'bun', price: 2000, kcal: 220, protein: 6, height: 3.0, emoji: '🥯', desc: '버터 풍미가 가득한 황금빛 번', topStyle: 'from-amber-400 to-amber-600 border-amber-700', bottomStyle: 'from-amber-500 to-amber-700' },
+        { id: 'bun_squid', name: '오징어먹물 번', category: 'bun', price: 2500, kcal: 210, protein: 7, height: 3.0, emoji: '🖤', desc: '고소하고 힙한 차콜 블랙 번', topStyle: 'from-stone-700 to-stone-950 border-black', bottomStyle: 'from-stone-800 to-black' }
+      ],
+      patty: [
+        { id: 'patty_beef', name: '앵거스 비프 패티', category: 'patty', price: 3500, kcal: 280, protein: 22, height: 2.0, emoji: '🥩', desc: '육즙 가득 직화 그릴 비프', layerClass: 'w-56 sm:w-60 h-9 bg-gradient-to-b from-amber-900 to-stone-900 rounded-2xl border-b-4 border-black shadow-md' },
+        { id: 'patty_chicken', name: '크리스피 치킨 패티', category: 'patty', price: 3200, kcal: 260, protein: 18, height: 2.2, emoji: '🍗', desc: '바삭한 닭다리살 통패티', layerClass: 'w-56 sm:w-60 h-9 bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600 rounded-2xl border-b-4 border-amber-800 shadow-md' },
+        { id: 'patty_shrimp', name: '통새우 패티', category: 'patty', price: 3800, kcal: 230, protein: 15, height: 2.0, emoji: '🍤', desc: '탱글한 통새우가 씹히는 패티', layerClass: 'w-52 sm:w-56 h-8 bg-gradient-to-r from-orange-300 via-amber-300 to-orange-400 rounded-2xl border-b-4 border-orange-600 shadow-md' }
+      ],
+      cheese: [
+        { id: 'cheese_cheddar', name: '아메리칸 체다', category: 'cheese', price: 1000, kcal: 100, protein: 6, height: 0.4, emoji: '🧀', desc: '진하고 고소한 클래식 옐로우 치즈', layerClass: 'w-52 sm:w-56 h-3 bg-amber-300 rounded-md shadow-sm' },
+        { id: 'cheese_mozza', name: '스위스 모짜렐라', category: 'cheese', price: 1200, kcal: 110, protein: 7, height: 0.5, emoji: '🤍', desc: '부드럽게 늘어나는 화이트 치즈', layerClass: 'w-52 sm:w-56 h-3 bg-amber-50 rounded-md shadow-sm border border-stone-300' }
+      ],
+      topping: [
+        { id: 'top_bacon', name: '스모크 베이컨', category: 'topping', price: 1500, kcal: 120, protein: 8, height: 0.8, emoji: '🥓', desc: '참나무 훈연 크리스피 베이컨', layerClass: 'w-56 sm:w-60 h-3.5 bg-gradient-to-r from-rose-700 via-red-600 to-rose-700 rounded-full shadow-sm' },
+        { id: 'top_egg', name: '반숙 계란후라이', category: 'topping', price: 1200, kcal: 90, protein: 6, height: 1.0, emoji: '🍳', desc: '고소한 반숙 노른자 후라이', layerClass: 'w-48 sm:w-52 h-4 bg-white rounded-full border-b-2 border-amber-300' },
+        { id: 'top_onion', name: '크리스피 어니언링', category: 'topping', price: 1000, kcal: 130, protein: 2, height: 1.2, emoji: '🧅', desc: '바삭한 골든 브라운 양파링', layerClass: 'w-48 sm:w-52 h-4 bg-amber-600 rounded-full border-2 border-amber-300' },
+        { id: 'top_lettuce', name: '프릴 양상추', category: 'topping', price: 500, kcal: 15, protein: 1, height: 0.8, emoji: '🥬', desc: '아삭하고 신선한 그린 양상추', layerClass: 'w-60 sm:w-64 h-4 bg-gradient-to-r from-emerald-500 via-green-400 to-emerald-500 rounded-full shadow-sm' },
+        { id: 'top_tomato', name: '슬라이스 토마토', category: 'topping', price: 700, kcal: 20, protein: 1, height: 0.7, emoji: '🍅', desc: '상큼한 레드 토마토 슬라이스', layerClass: 'w-48 sm:w-52 h-3.5 bg-red-500 rounded-lg border-b-2 border-red-700' },
+        { id: 'top_jalapeno', name: '매콤 할라피뇨', category: 'topping', price: 600, kcal: 15, protein: 0, height: 0.5, emoji: '🌶️', desc: '느끼함을 잡아주는 매콤 피클', layerClass: 'w-44 sm:w-48 h-2.5 bg-lime-600 rounded-full' }
+      ],
+      sauce: [
+        { id: 'sauce_bbq', name: '스모키 바비큐 소스', category: 'sauce', price: 500, kcal: 60, protein: 0, height: 0.3, emoji: '🍯', desc: '달콤 짭짤한 정통 바비큐', layerClass: 'w-48 sm:w-52 h-2 bg-amber-950 rounded-full' },
+        { id: 'sauce_truffle', name: '트러플 마요 소스', category: 'sauce', price: 500, kcal: 80, protein: 0, height: 0.3, emoji: '🍄', desc: '풍미 가득 고급 트러플 오일 마요', layerClass: 'w-48 sm:w-52 h-2 bg-amber-100 rounded-full' },
+        { id: 'sauce_spicy', name: '불닭 스파이시 소스', category: 'sauce', price: 500, kcal: 65, protein: 0, height: 0.3, emoji: '🔥', desc: '스트레스가 풀리는 화끈한 매운맛', layerClass: 'w-48 sm:w-52 h-2 bg-red-600 rounded-full' }
+      ]
+    };
+
+    const ITEM_MAP = {};
+    Object.values(INGREDIENTS_DB).flat().forEach(item => ITEM_MAP[item.id] = item);
+
+    // 3) 인터랙티브 요금제 데이터
+    const PRICING_PLANS = {
+      single: [
+        { id: 'plan_solo', badge: 'SOLO BITE', title: '버거 단품 라이트 팩', price: 0, unit: '추가 금액 없음', kcal: 0, pro: 0, desc: '위 빌더에서 조립한 나만의 수제버거 단품만 깔끔하게 즐기는 기본 구성', features: ['커스텀 수제버거 1개', '실시간 영양 분석 리포트 티켓', '감열지 아날로그 영수증 발급'], accent: 'border-white/10', btnText: '빌더로 이동해 조립하기' },
+        { id: 'plan_combo', badge: 'MOST POPULAR', title: '시그니처 프라이 & 탄산 세트', price: 4500, unit: '+ 1회 세트 추가', kcal: 420, pro: 5, desc: '바삭한 케이준 감자튀김(시즈닝 선택)과 제로콜라가 포함된 베스트셀러 세트', features: ['트러플 or 치즈 케이준 프라이 (M)', '얼음 가득 제로콜라 / 스프라이트', '스택랩 특제 디핑소스 1종 무료'], accent: 'border-brand-yellow', btnText: '장바구니에 세트 업그레이드 담기' },
+        { id: 'plan_shake', badge: 'BULK-UP PACK', title: '바닐라 프로틴 쉐이크 & 어니언 팩', price: 6900, unit: '+ 프리미엄 세트 추가', kcal: 580, pro: 24, desc: '운동 후 단백질 보충과 속세의 맛을 동시에 잡는 수제 쉐이크 프리미엄 팩', features: ['밀크 프로틴 쉐이크 (단백질 20g)', '통양파 크리스피 어니언링 6조각', '할라피뇨 & 갈릭 디핑소스 포함'], accent: 'border-brand-green/50', btnText: '장바구니에 프로틴 세트 담기' }
+      ],
+      sub: [
+        { id: 'sub_starter', badge: 'CAMPUS LITE', title: '주 1회 버거 수혈 패스 (월 4회)', price: 34900, unit: '/ 월 (정상가 대비 20% 할인)', kcal: 3200, pro: 180, desc: '매주 공강 시간마다 원하는 커스텀 버거를 무료로 조립해 먹는 실속 학기권', features: ['월 4회 모든 커스텀 버거 무료 조립', '패티 2장까지 추가 금액 완전 무료', '제로 탄산음료 매회 무료 제공'], accent: 'border-white/10', btnText: '월간 라이트 패스 장바구니 담기' },
+        { id: 'sub_pro', badge: 'BEST CAMPUS PASS', title: '프로틴 & 밤샘 올인원 패스 (월 8회)', price: 64000, unit: '/ 월 (회당 8,000원꼴)', kcal: 6800, pro: 420, desc: '시험기간과 헬스 식단을 동시에 책임지는 대학생 인기 1위 정기 구독권', features: ['월 8회 커스텀 버거 + 프라이 세트 무료', '프로틴 쉐이크 무료 업그레이드 4회', '친구 동반 시 30% 즉시 할인 쿠폰 지급'], accent: 'border-brand-yellow', btnText: '올인원 캠퍼스 패스 장바구니 담기' },
+        { id: 'sub_vip', badge: 'LAB MASTER VIP', title: '스택 랩 무제한 마스터 클럽', price: 99000, unit: '/ 월 (1일 1버거 가능)', kcal: 15000, pro: 900, desc: '버거에 진심인 마니아를 위한 최상위 멤버십. 전 메뉴 토핑 무제한 오픈!', features: ['매일 1회 커스텀 버거 조립 가능', '비프/치킨/새우 패티 무제한 스택 허용', '영수증 상단 VIP 골드 배지 각인'], accent: 'border-brand-red/50', btnText: 'VIP 마스터 패스 장바구니 담기' }
+      ]
+    };
+
+    // 4) 상태 관리 및 LocalStorage 연동
+    let activeCategory = 'bun';
+    let selectedBun = INGREDIENTS_DB.bun[0];
+    let stackedLayers = ['patty_beef', 'cheese_cheddar', 'top_bacon', 'top_lettuce', 'top_tomato', 'sauce_bbq'];
+    let billingMode = 'single';
+    let cart = [];
+    let couponApplied = false;
+
+    function loadCartFromStorage() {
+      try {
+        const saved = localStorage.getItem('stacklab_cart_v1');
+        if (saved) cart = JSON.parse(saved);
+      } catch (e) { cart = []; }
+    }
+
+    function saveCartToStorage() {
+      try {
+        localStorage.setItem('stacklab_cart_v1', JSON.stringify(cart));
+      } catch (e) {}
+    }
+
+    // 5) Hero 분해 뷰 토글
+    function toggleExplode() {
+      document.getElementById('burgerShowcase').classList.toggle('exploded');
+      playSound('pop');
+    }
+
+    // 6) 카테고리 전환 및 재료 덱 렌더링
+    function switchCategory(cat) {
+      activeCategory = cat;
+      document.querySelectorAll('.cat-tab').forEach(btn => {
+        btn.className = btn.dataset.cat === cat
+          ? 'cat-tab py-2 rounded-xl bg-brand-yellow text-brand-dark transition-all'
+          : 'cat-tab py-2 rounded-xl text-white/60 hover:text-white transition-all';
+      });
+      renderIngredientDeck();
+    }
+
+    function renderIngredientDeck() {
+      const container = document.getElementById('ingredientList');
+      const items = INGREDIENTS_DB[activeCategory];
+
+      container.innerHTML = items.map(item => {
+        if (activeCategory === 'bun') {
+          const isSelected = selectedBun.id === item.id;
+          return `
+            <div onclick="selectBun('${item.id}')" class="p-3.5 rounded-2xl border ${isSelected ? 'bg-brand-yellow/15 border-brand-yellow' : 'bg-brand-card border-white/5 hover:border-white/20'} flex items-center justify-between cursor-pointer transition-all">
+              <div class="flex items-center gap-3">
+                <span class="text-2xl">${item.emoji}</span>
+                <div>
+                  <div class="font-bold text-sm flex items-center gap-2">
+                    <span>${item.name}</span>
+                    ${isSelected ? '<span class="text-[10px] px-2 py-0.5 rounded-full bg-brand-yellow text-brand-dark font-extrabold">선택됨</span>' : ''}
+                  </div>
+                  <div class="text-[11px] text-white/50">${item.desc}</div>
+                  <div class="font-mono text-[11px] text-brand-yellow mt-0.5">₩${item.price.toLocaleString()} · ${item.kcal}kcal · ${item.protein}g PRO</div>
+                </div>
+              </div>
+            </div>
+          `;
+        } else {
+          const count = stackedLayers.filter(id => id === item.id).length;
+          return `
+            <div class="p-3.5 rounded-2xl bg-brand-card border ${count > 0 ? 'border-brand-yellow/50' : 'border-white/5'} flex items-center justify-between transition-all">
+              <div class="flex items-center gap-3">
+                <span class="text-2xl">${item.emoji}</span>
+                <div>
+                  <div class="font-bold text-sm">${item.name}</div>
+                  <div class="text-[11px] text-white/50">${item.desc}</div>
+                  <div class="font-mono text-[11px] text-brand-yellow mt-0.5">+₩${item.price.toLocaleString()} · +${item.kcal}kcal · +${item.protein}g PRO</div>
+                </div>
+              </div>
+              <div class="flex items-center gap-2">
+                <button onclick="removeLayerById('${item.id}')" class="w-8 h-8 rounded-xl bg-white/5 hover:bg-white/15 font-mono font-bold text-sm flex items-center justify-center">-</button>
+                <span class="font-mono text-sm font-bold w-5 text-center">${count}</span>
+                <button onclick="addLayer('${item.id}')" class="w-8 h-8 rounded-xl bg-brand-yellow text-brand-dark hover:bg-amber-400 font-mono font-extrabold text-sm flex items-center justify-center">+</button>
+              </div>
+            </div>
+          `;
+        }
+      }).join('');
+    }
+
+    function selectBun(bunId) {
+      selectedBun = ITEM_MAP[bunId];
+      playSound('pop');
+      renderIngredientDeck();
+      renderBurgerBuilder();
+    }
+
+    function addLayer(itemId) {
+      if (stackedLayers.length >= 16) {
+        showToast('⚠️ 최대 16층까지만 쌓을 수 있습니다!');
+        return;
+      }
+      stackedLayers.push(itemId);
+      playSound('pop');
+      renderIngredientDeck();
+      renderBurgerBuilder();
+    }
+
+    function removeLayerById(itemId) {
+      const idx = stackedLayers.lastIndexOf(itemId);
+      if (idx !== -1) {
+        stackedLayers.splice(idx, 1);
+        playSound('remove');
+        renderIngredientDeck();
+        renderBurgerBuilder();
+      }
+    }
+
+    function removeLayerByIndex(index) {
+      stackedLayers.splice(index, 1);
+      playSound('remove');
+      renderIngredientDeck();
+      renderBurgerBuilder();
+    }
+
+    // 7) 중앙 버거 스테이지 & 우측 스펙 게이지 & 이스터에그 경고 렌더링
+    function renderBurgerBuilder() {
+      const stage = document.getElementById('burgerStage');
+      document.getElementById('currentBunLabel').innerText = `BUN: ${selectedBun.name}`;
+      document.getElementById('layerCountBadge').innerText = `총 ${stackedLayers.length + 2}개 층`;
+
+      let html = `
+        <div class="w-56 sm:w-60 h-16 bg-gradient-to-b ${selectedBun.topStyle} rounded-t-[90px] rounded-b-xl border-b-4 shadow-lg flex items-center justify-center relative z-30 mb-0.5">
+          <div class="flex gap-3 -mt-3">
+            <span class="w-2 h-1 bg-amber-100/80 rounded-full rotate-12"></span>
+            <span class="w-2 h-1 bg-amber-100/80 rounded-full -rotate-6"></span>
+            <span class="w-2 h-1 bg-amber-100/80 rounded-full rotate-45"></span>
+            <span class="w-2 h-1 bg-amber-100/80 rounded-full -rotate-12"></span>
+          </div>
+        </div>
+      `;
+
+      for (let i = stackedLayers.length - 1; i >= 0; i--) {
+        const item = ITEM_MAP[stackedLayers[i]];
+        html += `
+          <div onclick="removeLayerByIndex(${i})" title="클릭하여 ${item.name} 제거"
+            class="ingredient-drop ${item.layerClass} -mt-1 cursor-pointer hover:scale-105 hover:brightness-110 transition-transform relative"
+            style="z-index: ${i + 2}">
+          </div>
+        `;
+      }
+
+      html += `<div class="w-56 sm:w-60 h-10 -mt-1 bg-gradient-to-b ${selectedBun.bottomStyle} rounded-b-3xl rounded-t-lg shadow-xl z-0"></div>`;
+      stage.innerHTML = html;
+
+      const stats = calculateCurrentBurgerStats();
+      document.getElementById('totalPriceDisplay').innerText = `₩${stats.price.toLocaleString()}`;
+      document.getElementById('kcalValue').innerText = `${stats.kcal.toLocaleString()} kcal / 2,000 kcal`;
+      document.getElementById('proteinValue').innerText = `${stats.protein} g / 100 g`;
+      document.getElementById('heightValue').innerText = `${stats.height.toFixed(1)} cm (한계: 15cm)`;
+
+      document.getElementById('kcalBar').style.width = `${Math.min(100, (stats.kcal / 2000) * 100)}%`;
+      document.getElementById('proteinBar').style.width = `${Math.min(100, (stats.protein / 100) * 100)}%`;
+      document.getElementById('heightBar').style.width = `${Math.min(100, (stats.height / 18) * 100)}%`;
+
+      // 이스터에그 경고 체크
+      const alerts = [];
+      const hasPatty = stackedLayers.some(id => ITEM_MAP[id].category === 'patty');
+
+      if (stats.height > 15.0) {
+        alerts.push({ color: 'bg-brand-red/20 border-brand-red text-brand-red', text: '⚠️ 턱관절 주의보! 한 입에 베어 물 수 없는 높이(15cm 초과)입니다!' });
+        stage.classList.add('danger-shake');
+      } else {
+        stage.classList.remove('danger-shake');
+      }
+
+      if (stats.kcal > 1300) {
+        alerts.push({ color: 'bg-brand-yellow/20 border-brand-yellow text-brand-yellow', text: '🔥 칼로리 폭탄! 오늘 밤 유산소 운동 +2시간 예약되었습니다.' });
+      }
+
+      if (!hasPatty) {
+        alerts.push({ color: 'bg-brand-green/20 border-brand-green text-brand-green', text: '🥬 잠깐만요! 패티가 없으면 이건 버거가 아니라 샌드위치입니다!' });
+      }
+
+      document.getElementById('warningAlerts').innerHTML = alerts.map(a => `
+        <div class="px-3 py-2 rounded-xl border ${a.color} text-[11px] font-bold">${a.text}</div>
+      `).join('');
+
+      const tagContainer = document.getElementById('stackedTagList');
+      if (stackedLayers.length === 0) {
+        tagContainer.innerHTML = `<span class="text-xs text-white/30">추가된 속재료가 없습니다.</span>`;
+      } else {
+        tagContainer.innerHTML = stackedLayers.map((id, idx) => {
+          const item = ITEM_MAP[id];
+          return `
+            <button onclick="removeLayerByIndex(${idx})" class="px-2.5 py-1 rounded-lg bg-brand-panel border border-white/10 hover:border-brand-red text-xs flex items-center gap-1 transition-colors">
+              <span>${item.emoji} ${item.name}</span>
+              <span class="text-white/40">×</span>
+            </button>
+          `;
+        }).join('');
+      }
+    }
+
+    function calculateCurrentBurgerStats() {
+      let price = selectedBun.price;
+      let kcal = selectedBun.kcal;
+      let protein = selectedBun.protein;
+      let height = selectedBun.height;
+
+      stackedLayers.forEach(id => {
+        const item = ITEM_MAP[id];
+        price += item.price;
+        kcal += item.kcal;
+        protein += item.protein;
+        height += item.height;
+      });
+      return { price, kcal, protein, height };
+    }
+
+    // 8) 프리셋 & 랜덤 오마카세
+    function loadPreset(type) {
+      const nameInput = document.getElementById('customBurgerName');
+      if (type === 'classic') {
+        selectedBun = ITEM_MAP['bun_brioche'];
+        stackedLayers = ['patty_beef', 'cheese_cheddar', 'patty_beef', 'cheese_cheddar', 'top_bacon', 'top_lettuce', 'top_tomato', 'sauce_bbq'];
+        nameInput.value = '클래식 아메리칸 더블치즈';
+      } else if (type === 'protein') {
+        selectedBun = ITEM_MAP['bun_squid'];
+        stackedLayers = ['patty_beef', 'patty_beef', 'patty_chicken', 'cheese_mozza', 'top_egg', 'top_egg'];
+        nameInput.value = '헬스장 관장님 프로틴 몬스터';
+      } else if (type === 'spicy') {
+        selectedBun = ITEM_MAP['bun_brioche'];
+        stackedLayers = ['patty_shrimp', 'patty_chicken', 'top_onion', 'top_jalapeno', 'top_jalapeno', 'sauce_spicy'];
+        nameInput.value = '시험기간 스트레스 폭격기';
+      }
+      playSound('pop');
+      renderIngredientDeck();
+      renderBurgerBuilder();
+      document.getElementById('builder-workspace').scrollIntoView({ behavior: 'smooth' });
+      showToast(`🍔 [${nameInput.value}] 프리셋 세팅 완료!`);
+    }
+
+    function applyRandomOmakase() {
+      const buns = INGREDIENTS_DB.bun;
+      const patties = INGREDIENTS_DB.patty;
+      const cheeses = INGREDIENTS_DB.cheese;
+      const toppings = INGREDIENTS_DB.topping;
+      const sauces = INGREDIENTS_DB.sauce;
+
+      selectedBun = buns[Math.floor(Math.random() * buns.length)];
+      const newLayers = [];
+      const pattyCount = Math.floor(Math.random() * 2) + 1;
+      for (let i = 0; i < pattyCount; i++) newLayers.push(patties[Math.floor(Math.random() * patties.length)].id);
+      newLayers.push(cheeses[Math.floor(Math.random() * cheeses.length)].id);
+      for (let i = 0; i < 3; i++) newLayers.push(toppings[Math.floor(Math.random() * toppings.length)].id);
+      newLayers.push(sauces[Math.floor(Math.random() * sauces.length)].id);
+
+      stackedLayers = newLayers;
+      const randomNames = ['교수님도 놀란 오마카세 버거', '학점 A+ 기원 럭키 버거', '새벽 3시 코딩 수혈 버거', '성수동 힙스터 시크릿 레시피'];
+      document.getElementById('customBurgerName').value = randomNames[Math.floor(Math.random() * randomNames.length)];
+
+      playSound('pop');
+      renderIngredientDeck();
+      renderBurgerBuilder();
+      showToast('🎲 랜덤 오마카세 조합이 완성되었습니다!');
+    }
+
+    function applyRandomOmakaseAndScroll() {
+      applyRandomOmakase();
+      document.getElementById('builder-workspace').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function resetBurger() {
+      selectedBun = ITEM_MAP['bun_brioche'];
+      stackedLayers = ['patty_beef', 'cheese_cheddar', 'top_lettuce', 'top_tomato'];
+      document.getElementById('customBurgerName').value = '';
+      playSound('remove');
+      renderIngredientDeck();
+      renderBurgerBuilder();
+      showToast('기본 버거 상태로 초기화되었습니다.');
+    }
+
+    // 9) 인터랙티브 요금제 렌더링 & 장바구니 연동
+    function switchBillingMode(mode) {
+      billingMode = mode;
+      const btnSingle = document.getElementById('btnBillingSingle');
+      const btnSub = document.getElementById('btnBillingSub');
+
+      if (mode === 'single') {
+        btnSingle.className = 'px-5 py-2.5 rounded-xl bg-brand-yellow text-brand-dark text-xs font-extrabold transition-all';
+        btnSub.className = 'px-5 py-2.5 rounded-xl text-white/60 hover:text-white text-xs font-extrabold transition-all flex items-center gap-1.5';
+      } else {
+        btnSub.className = 'px-5 py-2.5 rounded-xl bg-brand-yellow text-brand-dark text-xs font-extrabold transition-all flex items-center gap-1.5';
+        btnSingle.className = 'px-5 py-2.5 rounded-xl text-white/60 hover:text-white text-xs font-extrabold transition-all';
+      }
+      playSound('pop');
+      renderPricingSection();
+    }
+
+    function renderPricingSection() {
+      const container = document.getElementById('pricingCardsContainer');
+      const plans = PRICING_PLANS[billingMode];
+
+      container.innerHTML = plans.map(plan => `
+        <div class="rounded-3xl bg-brand-panel border-2 ${plan.accent} p-7 sm:p-8 flex flex-col justify-between hover:-translate-y-1.5 transition-all">
+          <div>
+            <span class="px-3 py-1 rounded-full bg-white/5 text-brand-yellow font-mono text-xs font-bold">${plan.badge}</span>
+            <h3 class="text-2xl font-extrabold mt-4">${plan.title}</h3>
+            <p class="text-white/60 text-xs mt-2 leading-relaxed">${plan.desc}</p>
+
+            <div class="mt-6 pt-6 border-t border-white/10">
+              <span class="font-mono text-3xl font-extrabold text-brand-cream">₩${plan.price.toLocaleString()}</span>
+              <span class="text-xs text-white/50 font-mono ml-1">${plan.unit}</span>
+            </div>
+
+            <ul class="mt-6 space-y-2.5 text-xs text-white/80">
+              ${plan.features.map(f => `<li class="flex items-center gap-2"><span class="text-brand-green font-bold">✓</span><span>${f}</span></li>`).join('')}
+            </ul>
+          </div>
+
+          <button onclick="selectPricingPlan('${plan.id}')" class="mt-8 w-full py-3.5 rounded-2xl ${plan.accent.includes('yellow') ? 'bg-brand-yellow text-brand-dark font-extrabold' : 'bg-white/10 hover:bg-white/20 text-brand-cream font-bold'} text-xs transition-all">
+            ${plan.btnText}
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function selectPricingPlan(planId) {
+      const allPlans = [...PRICING_PLANS.single, ...PRICING_PLANS.sub];
+      const plan = allPlans.find(p => p.id === planId);
+      if (!plan) return;
+
+      if (plan.id === 'plan_solo') {
+        document.getElementById('builder-workspace').scrollIntoView({ behavior: 'smooth' });
+        showToast('🍔 빌더 스테이지에서 나만의 버거를 조립해 보세요!');
+        return;
+      }
+
+      cart.push({
+        id: 'plan_' + Date.now(),
+        name: `[패키지] ${plan.title}`,
+        items: plan.features,
+        price: plan.price,
+        kcal: plan.kcal,
+        protein: plan.pro,
+        height: 0
+      });
+      saveCartToStorage();
+      updateCartUI();
+      playSound('cash');
+      showToast(`🛒 [${plan.title}] 장바구니에 추가되었습니다!`);
+    }
+
+    // 10) 장바구니 & 쿠폰 & 감열지 영수증 모달
+    function buildBurgerOrderObject() {
+      const stats = calculateCurrentBurgerStats();
+      const rawName = document.getElementById('customBurgerName').value.trim();
+      const burgerName = rawName || '나만의 시그니처 커스텀 버거';
+      const itemNames = [selectedBun.name, ...stackedLayers.map(id => ITEM_MAP[id].name)];
+
+      return {
+        id: 'burger_' + Date.now(),
+        name: burgerName,
+        items: itemNames,
+        price: stats.price,
+        kcal: stats.kcal,
+        protein: stats.protein,
+        height: stats.height
+      };
+    }
+
+    function addCurrentBurgerToCart() {
+      const orderObj = buildBurgerOrderObject();
+      cart.push(orderObj);
+      saveCartToStorage();
+      updateCartUI();
+      playSound('cash');
+      showToast(`🛒 [${orderObj.name}] 장바구니에 담겼습니다!`);
+    }
+
+    function quickOrderCurrentBurger() {
+      const orderObj = buildBurgerOrderObject();
+      openReceiptModal([orderObj], couponApplied);
+    }
+
+    function removeCartItem(id) {
+      cart = cart.filter(item => item.id !== id);
+      saveCartToStorage();
+      updateCartUI();
+      playSound('remove');
+    }
+
+    function toggleCartDrawer(open) {
+      const drawer = document.getElementById('cartDrawer');
+      const backdrop = document.getElementById('cartDrawerBackdrop');
+      if (open) {
+        backdrop.classList.remove('hidden');
+        drawer.classList.remove('translate-x-full');
+      } else {
+        backdrop.classList.add('hidden');
+        drawer.classList.add('translate-x-full');
+      }
+    }
+
+    function applyCoupon() {
+      const code = document.getElementById('couponInput').value.trim().toUpperCase();
+      const feedback = document.getElementById('couponFeedback');
+      feedback.classList.remove('hidden');
+
+      if (code === 'APLUS2026' || code === 'STUDENT20') {
+        couponApplied = true;
+        feedback.className = 'text-[11px] font-mono mt-1 text-brand-green';
+        feedback.innerText = '✓ 학생 20% 할인 쿠폰이 적용되었습니다!';
+        playSound('cash');
+      } else {
+        couponApplied = false;
+        feedback.className = 'text-[11px] font-mono mt-1 text-brand-red';
+        feedback.innerText = '✕ 유효하지 않은 코드입니다. (코드: APLUS2026)';
+        playSound('remove');
+      }
+      updateCartUI();
+    }
+
+    function updateCartUI() {
+      document.getElementById('cartCountBadge').innerText = cart.length;
+      const container = document.getElementById('cartItemsContainer');
+
+      if (cart.length === 0) {
+        container.innerHTML = `<div class="text-center py-16 text-white/40 text-sm">장바구니가 비어 있습니다.<br/>나만의 수제버거를 조립해 담아보세요!</div>`;
+      } else {
+        container.innerHTML = cart.map(item => `
+          <div class="p-4 rounded-2xl bg-brand-dark border border-white/10 space-y-2">
+            <div class="flex justify-between items-start">
+              <div>
+                <h4 class="font-bold text-sm text-brand-yellow">${item.name}</h4>
+                <span class="font-mono text-[11px] text-white/50">${item.kcal} kcal · ${item.protein}g PRO</span>
+              </div>
+              <button onclick="removeCartItem('${item.id}')" class="text-xs text-white/40 hover:text-brand-red">삭제</button>
+            </div>
+            <p class="text-[11px] text-white/60 leading-relaxed">${item.items.join(' + ')}</p>
+            <div class="text-right font-mono font-bold text-sm text-brand-cream">₩${item.price.toLocaleString()}</div>
+          </div>
+        `).join('');
+      }
+
+      const subtotal = cart.reduce((acc, cur) => acc + cur.price, 0);
+      const discount = couponApplied ? Math.round(subtotal * 0.2) : 0;
+      const finalTotal = subtotal - discount;
+
+      document.getElementById('cartSubtotal').innerText = `₩${subtotal.toLocaleString()}`;
+      document.getElementById('cartDiscount').innerText = `-₩${discount.toLocaleString()}`;
+      document.getElementById('cartFinalTotal').innerText = `₩${finalTotal.toLocaleString()}`;
+    }
+
+    function checkoutCart() {
+      if (cart.length === 0) {
+        showToast('⚠️ 먼저 버거를 장바구니에 담아주세요!');
+        return;
+      }
+      toggleCartDrawer(false);
+      openReceiptModal([...cart], couponApplied);
+      cart = [];
+      saveCartToStorage();
+      updateCartUI();
+    }
+
+    function openReceiptModal(orderList, isDiscounted) {
+      playSound('cash');
+      if (typeof confetti === 'function') {
+        confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } });
+      }
+
+      const orderNo = Math.floor(1000 + Math.random() * 9000);
+      const nowStr = new Date().toLocaleString('ko-KR');
+      document.getElementById('receiptMeta').innerText = `ORDER #SL-${orderNo} | ${nowStr}`;
+
+      document.getElementById('receiptBody').innerHTML = orderList.map((item, idx) => `
+        <div class="space-y-1">
+          <div class="flex justify-between font-bold text-stone-900">
+            <span>${idx + 1}. ${item.name}</span>
+            <span>₩${item.price.toLocaleString()}</span>
+          </div>
+          <div class="text-[10px] text-stone-600 pl-3 leading-relaxed">
+            └ ${item.items.join(', ')}
+          </div>
+        </div>
+      `).join('');
+
+      const totalKcal = orderList.reduce((a, b) => a + b.kcal, 0);
+      const totalPro = orderList.reduce((a, b) => a + b.protein, 0);
+      const maxHeight = Math.max(...orderList.map(i => i.height || 0));
+
+      document.getElementById('receiptNutrition').innerHTML = `
+        <div class="font-bold text-stone-800">TOTAL NUTRITION SPEC</div>
+        <div class="flex justify-between"><span>총 열량 (Calories):</span><span>${totalKcal.toLocaleString()} kcal</span></div>
+        <div class="flex justify-between"><span>총 단백질 (Protein):</span><span>${totalPro} g</span></div>
+        <div class="flex justify-between"><span>최대 버거 높이:</span><span>${maxHeight.toFixed(1)} cm</span></div>
+      `;
+
+      const subtotal = orderList.reduce((a, b) => a + b.price, 0);
+      const discount = isDiscounted ? Math.round(subtotal * 0.2) : 0;
+      const finalTotal = subtotal - discount;
+
+      document.getElementById('receiptTotals').innerHTML = `
+        <div class="flex justify-between"><span>SUBTOTAL:</span><span>₩${subtotal.toLocaleString()}</span></div>
+        <div class="flex justify-between text-emerald-700"><span>STUDENT DISCOUNT (20%):</span><span>-₩${discount.toLocaleString()}</span></div>
+        <div class="flex justify-between font-extrabold text-sm pt-1 border-t border-stone-300"><span>TOTAL PAID:</span><span>₩${finalTotal.toLocaleString()}</span></div>
+      `;
+
+      const modal = document.getElementById('receiptModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeReceiptModal() {
+      const modal = document.getElementById('receiptModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.innerText = msg;
+      toast.classList.remove('translate-y-24', 'opacity-0');
+      setTimeout(() => {
+        toast.classList.add('translate-y-24', 'opacity-0');
+      }, 2400);
+    }
+
+    // 초기화
+    window.addEventListener('DOMContentLoaded', () => {
+      loadCartFromStorage();
+      renderIngredientDeck();
+      renderBurgerBuilder();
+      renderPricingSection();
+      updateCartUI();
+    });
+  </script>
+</body>
+</html>

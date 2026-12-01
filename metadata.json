@@ -1,0 +1,6 @@
+{
+  "name": "STACK LAB — 수제버거 커스텀 스튜디오",
+  "description": "개인의 취향대로 번, 패티, 치즈, 토핑, 소스를 층층이 조합하고 실시간 영양 스펙 분석과 감열지 영수증을 발급하는 인터랙티브 수제버거 커스텀 스튜디오",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
